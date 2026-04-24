@@ -1,0 +1,68 @@
+# =============================================================
+# MMAE Configuration File
+# Westing et al. (2021) — Multimodal Autoencoder
+# =============================================================
+
+# --- Model Architecture ---
+model:
+  tud_dim: 276          # 3 × 92 SEBASS bands
+  atm_dim: 120          # 3 × 40 pressure levels
+  latent_dim: 6         # Latent space dimension c
+  n_bands: 92           # K = SEBASS spectral bands
+  n_levels: 40          # p = atmospheric pressure levels
+
+# --- Loss Function ---
+loss:
+  beta: 0.01            # KL divergence weight (paper optimal)
+  gamma: 0.5            # Radiance regularization weight in L_T
+  M: 10                 # Number of grey-body emissivities for L_T
+  t_pixel: 300.0        # Assumed pixel temperature [K]
+
+# --- Training ---
+training:
+  learning_rate: 0.001
+  batch_size: 512
+  n_epochs: 50
+  early_stopping_patience: 0   # 0 = disabled
+  gradient_clip_norm: 10.0
+  optimizer: adam
+  seed: 42
+
+# --- Iterative Training ---
+iterative:
+  n_iterations: 60
+  epochs_per_iteration: 50
+
+# --- Data ---
+data:
+  n_synthetic_profiles: 2311
+  n_augmented_per_category: 2817
+  humidity_threshold: 0.96
+  val_fraction: 0.15
+  normalize: true
+  altitudes_km_start: 0.15
+  altitudes_km_end: 3.05
+  altitudes_km_step: 0.10
+  pca_components: 15
+  gmm_components: 10
+
+# --- Evaluation ---
+evaluation:
+  n_emissivity_points: 100
+  continuity_radius: 0.1
+  continuity_n_perturbations: 10
+  continuity_max_samples: 500
+
+# --- Hyperparameter Sweep ---
+sweep:
+  beta_values: [0.0, 0.0001, 0.001, 0.01, 0.1, 1.0]
+  gamma_values: [0.5]
+  M_values: [10]
+  sweep_epochs: 50
+
+# --- Output ---
+output:
+  checkpoint_dir: "checkpoints"
+  plot_dir: "plots"
+  log_interval: 5
+  device: "auto"        # "auto", "cpu", "cuda", or "cuda:0"
